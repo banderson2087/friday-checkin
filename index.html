@@ -17,7 +17,7 @@
   .field:last-child { margin-bottom: 0; }
   label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; color: #111; }
   label .opt { font-weight: 400; color: #aaa; }
-  textarea, input[type="text"], input[type="email"], select {
+  textarea, input[type="text"], input[type="number"], select {
     width: 100%; border: 1px solid #ddd; border-radius: 8px;
     padding: 10px 12px; font-size: 13px; font-family: inherit;
     color: #111; background: #fafafa; outline: none;
@@ -25,6 +25,7 @@
   }
   textarea:focus, input:focus, select:focus { border-color: #888; background: #fff; }
   textarea { resize: none; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .pulse-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .pulse-btn {
     text-align: center; padding: 10px 4px; border: 1px solid #ddd;
@@ -33,13 +34,9 @@
   }
   .pulse-btn.selected { border-color: #111; background: #111; color: #fff; }
   .pulse-btn input { display: none; }
-
-  /* deal table */
   .deal-header { display: grid; grid-template-columns: 2fr 1fr 1fr 24px; gap: 10px; padding: 0 2px; margin-bottom: 8px; }
   .deal-header span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #aaa; }
   .deal-row { display: grid; grid-template-columns: 2fr 1fr 1fr 24px; gap: 10px; align-items: center; margin-bottom: 8px; }
-  .deal-num { display: flex; align-items: center; gap: 8px; }
-  .deal-num span { font-size: 12px; font-weight: 600; color: #aaa; min-width: 14px; }
   .remove-btn { background: none; border: none; color: #bbb; font-size: 18px; cursor: pointer; line-height: 1; padding: 0; }
   .remove-btn:hover { color: #e55; }
   .add-btn {
@@ -52,11 +49,8 @@
   select.conf-50 { color: #d97706; font-weight: 500; }
   select.conf-75 { color: #2563eb; font-weight: 500; }
   select.conf-95 { color: #16a34a; font-weight: 500; }
-
   .name-field { display: flex; align-items: center; gap: 8px; }
   .name-field input { flex: 1; }
-
-  /* submit */
   .submit-btn {
     width: 100%; padding: 14px; background: #111; color: #fff;
     border: none; border-radius: 10px; font-size: 15px; font-weight: 500;
@@ -64,35 +58,29 @@
   }
   .submit-btn:hover { background: #333; }
   .submit-btn:disabled { background: #999; cursor: not-allowed; }
-
-  /* success */
   .success { display: none; text-align: center; padding: 60px 20px; }
   .success h2 { font-size: 20px; margin-bottom: 8px; }
   .success p { color: #666; font-size: 14px; }
-
   @media (max-width: 480px) {
     .pulse-grid { grid-template-columns: repeat(2, 1fr); }
     .deal-header, .deal-row { grid-template-columns: 1fr 80px 80px 24px; }
+    .two-col { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 <div class="container" id="form-container">
   <h1>Friday team check-in</h1>
-  <p class="subtitle">Due every Friday by 4pm &middot; takes ~5 min</p>
+  <p class="subtitle">Due every Friday by 4:30pm &middot; takes ~5 min</p>
 
   <form id="checkin-form" action="https://formspree.io/f/xvzvjdyw" method="POST">
 
-    <!-- Name & Email -->
+    <!-- Name -->
     <div class="card">
       <div class="section-label">Your details</div>
       <div class="field">
         <label for="name">Your name</label>
         <input type="text" id="name" name="name" placeholder="First and last name" required>
-      </div>
-      <div class="field">
-        <label for="email">Your email</label>
-        <input type="email" id="email" name="email" placeholder="you@company.com" required>
       </div>
     </div>
 
@@ -102,18 +90,10 @@
       <div class="field">
         <label>How did the week go overall?</label>
         <div class="pulse-grid">
-          <label class="pulse-btn" id="pulse-tough">
-            <input type="radio" name="pulse" value="Tough"> 🔴 Tough
-          </label>
-          <label class="pulse-btn" id="pulse-mixed">
-            <input type="radio" name="pulse" value="Mixed"> 🟡 Mixed
-          </label>
-          <label class="pulse-btn" id="pulse-good">
-            <input type="radio" name="pulse" value="Good"> 🟢 Good
-          </label>
-          <label class="pulse-btn" id="pulse-great">
-            <input type="radio" name="pulse" value="Great"> 🚀 Great
-          </label>
+          <label class="pulse-btn"><input type="radio" name="pulse" value="Tough"> 🔴 Tough</label>
+          <label class="pulse-btn"><input type="radio" name="pulse" value="Mixed"> 🟡 Mixed</label>
+          <label class="pulse-btn"><input type="radio" name="pulse" value="Good"> 🟢 Good</label>
+          <label class="pulse-btn"><input type="radio" name="pulse" value="Great"> 🚀 Great</label>
         </div>
       </div>
       <div class="field">
@@ -126,12 +106,31 @@
     <div class="card">
       <div class="section-label">Broker updates</div>
       <div class="field">
+        <label for="broker-top5">What did you do to increase your top 5 broker conversions this week?</label>
+        <textarea id="broker-top5" name="broker_top5_conversion" rows="4" placeholder="WorkComp Solutions, JVRC, Workers Comp Access, Insured Solutions, Orr & Associates — any touchpoints, pipeline movement, or conversion activity?"></textarea>
+      </div>
+      <div class="field">
         <label for="broker-new">New broker relationships this week</label>
         <textarea id="broker-new" name="broker_new" rows="3" placeholder="Name, firm, how you connected, next step..."></textarea>
       </div>
       <div class="field">
         <label for="broker-existing">Existing broker engagement &amp; insights</label>
         <textarea id="broker-existing" name="broker_existing" rows="3" placeholder="Who did you engage? Any shifts in activity, referrals, or sentiment worth noting?"></textarea>
+      </div>
+    </div>
+
+    <!-- QUOTA TRACKING -->
+    <div class="card">
+      <div class="section-label">Quota tracking</div>
+      <div class="two-col">
+        <div class="field">
+          <label for="qtd-quota">Quota achievement quarter to date</label>
+          <input type="text" id="qtd-quota" name="qtd_quota" placeholder="e.g. 87%">
+        </div>
+        <div class="field">
+          <label for="annual-quota">Annual quota achievement</label>
+          <input type="text" id="annual-quota" name="annual_quota" placeholder="e.g. 62%">
+        </div>
       </div>
     </div>
 
@@ -148,6 +147,15 @@
       </div>
     </div>
 
+    <!-- PEOPLE & COACHING -->
+    <div class="card">
+      <div class="section-label">People &amp; coaching</div>
+      <div class="field">
+        <label for="coaching">Any coaching moments, feedback given, or team development activity this week?</label>
+        <textarea id="coaching" name="coaching" rows="3" placeholder="1:1s, feedback shared, training completed..."></textarea>
+      </div>
+    </div>
+
     <!-- LOOKING AHEAD -->
     <div class="card">
       <div class="section-label">Looking ahead</div>
@@ -159,13 +167,15 @@
         <span>Confidence</span>
         <span></span>
       </div>
-
-      <div id="deal-rows">
-        <!-- injected by JS -->
-      </div>
+      <div id="deal-rows"></div>
       <button type="button" class="add-btn" id="add-deal-btn">+ Add another deal</button>
 
       <div class="field" style="margin-top:20px">
+        <label for="deals-closed">Total deals closed to date this year</label>
+        <input type="number" id="deals-closed" name="deals_closed_ytd" placeholder="e.g. 18  (target: 204 for the year)" min="0">
+      </div>
+
+      <div class="field">
         <label for="priorities">Top priorities for next week</label>
         <textarea id="priorities" name="priorities" rows="3" placeholder="Deals to close, meetings to land, relationships to advance..."></textarea>
       </div>
@@ -185,8 +195,8 @@
 </div>
 
 <script>
-let rowCount = 0;
 const confColors = { '25': 'conf-25', '50': 'conf-50', '75': 'conf-75', '95': 'conf-95' };
+let rowCount = 0;
 
 function makeRow(num, removable) {
   const div = document.createElement('div');
@@ -197,7 +207,7 @@ function makeRow(num, removable) {
       <span>${num}</span>
       <input type="text" name="deal_${num}_name" placeholder="Deal name">
     </div>
-    <input type="text" name="deal_${num}_wse" placeholder="e.g. $240k">
+    <input type="text" name="deal_${num}_wse" placeholder="e.g. 12">
     <select name="deal_${num}_confidence" class="conf-select">
       <option value="">—</option>
       <option value="25%">25%</option>
@@ -208,7 +218,7 @@ function makeRow(num, removable) {
     <div>${removable ? `<button type="button" class="remove-btn" onclick="removeRow(${num})">×</button>` : ''}</div>
   `;
   div.querySelector('.conf-select').addEventListener('change', function() {
-    this.className = 'conf-select ' + (confColors[this.value.replace('%','')] || '');
+    this.className = 'conf-select ' + (confColors[this.value.replace('%', '')] || '');
   });
   return div;
 }
@@ -224,10 +234,8 @@ function addRow(removable) {
 }
 
 addRow(false); addRow(false); addRow(false);
-
 document.getElementById('add-deal-btn').addEventListener('click', () => addRow(true));
 
-// pulse toggle
 document.querySelectorAll('.pulse-btn input').forEach(radio => {
   radio.addEventListener('change', function() {
     document.querySelectorAll('.pulse-btn').forEach(b => b.classList.remove('selected'));
@@ -235,7 +243,6 @@ document.querySelectorAll('.pulse-btn input').forEach(radio => {
   });
 });
 
-// submit via fetch to avoid redirect
 document.getElementById('checkin-form').addEventListener('submit', async function(e) {
   e.preventDefault();
   const btn = document.getElementById('submit-btn');
